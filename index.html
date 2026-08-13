@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>StudyOrb · Student Productivity Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Inter:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body data-theme="pastelDream">
+
+<!-- ONBOARDING -->
+<div id="onboarding" class="onboarding hidden">
+  <div class="onboard-card glass">
+    <div class="brand-mark"><span>✨</span></div>
+    <div id="onboardStep1" class="onboard-step">
+      <h1>Welcome to StudyOrb</h1>
+      <p class="muted">What should we call you?</p>
+      <input id="onboardName" type="text" placeholder="Your name" class="input" maxlength="24" />
+      <button class="btn-neon" id="onboardNext">Continue →</button>
+    </div>
+    <div id="onboardStep2" class="onboard-step hidden">
+      <h1>Nice to meet you 👋</h1>
+      <p class="muted">What's your main goal right now?</p>
+      <div id="goalOptions" class="goal-grid">
+        <button class="goal-btn" data-goal="study">📚<span>Study better</span></button>
+        <button class="goal-btn" data-goal="organized">✅<span>Stay organized</span></button>
+        <button class="goal-btn" data-goal="exams">🎯<span>Prepare for exams</span></button>
+        <button class="goal-btn" data-goal="wellness">🌱<span>Build healthy routines</span></button>
+        <button class="goal-btn" data-goal="everything">✨<span>Everything</span></button>
+      </div>
+      <button class="btn-neon" id="onboardFinish">Enter StudyOrb ✨</button>
+    </div>
+  </div>
+</div>
+
+<!-- APP SHELL -->
+<div id="app" class="app hidden">
+
+  <!-- Sidebar (desktop) -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-mark small"><span>✨</span></div>
+      <span class="brand-text">StudyOrb</span>
+    </div>
+    <nav class="nav" id="navList"></nav>
+    <button class="btn-neon full" id="enterFocusBtn">✨ Enter Focus Mode</button>
+  </aside>
+
+  <!-- Mobile drawer -->
+  <div class="drawer-overlay hidden" id="drawerOverlay">
+    <div class="drawer glass" id="drawer" onclick="event.stopPropagation()">
+      <div class="brand">
+        <div class="brand-mark small"><span>✨</span></div>
+        <span class="brand-text">StudyOrb</span>
+        <button class="icon-btn" id="closeDrawer">✕</button>
+      </div>
+      <nav class="nav" id="navListMobile"></nav>
+    </div>
+  </div>
+
+  <div class="main-col">
+    <!-- Mobile top bar -->
+    <header class="topbar-mobile">
+      <button class="icon-btn" id="openDrawer">☰</button>
+      <div class="brand"><div class="brand-mark small"><span>✨</span></div><span class="brand-text">StudyOrb</span></div>
+      <button class="icon-btn" id="focusBtnMobile">✨</button>
+    </header>
+
+    <main class="content" id="content">
+
+      <!-- DASHBOARD -->
+      <section class="view" id="view-dashboard">
+        <div class="dash-header">
+          <div>
+            <p class="muted small" id="dashDate"></p>
+            <h1 class="page-title" id="dashGreeting">Good morning ✨</h1>
+          </div>
+          <div class="glass quote-card floaty" id="dashQuote"></div>
+        </div>
+
+        <div id="focusTaskBanner" class="glass focus-banner glow hidden"></div>
+
+        <div class="stat-grid">
+          <div class="glass stat-card"><div id="ringProgress" class="ring"></div><span class="stat-label">Daily Progress</span></div>
+          <div class="glass stat-card center"><div class="big-stat"><span>🔥</span><span id="dashStreak">0</span></div><span class="stat-label">Study Streak (days)</span></div>
+          <div class="glass stat-card"><div id="ringHabits" class="ring"></div><span class="stat-label">Habit Progress</span></div>
+          <div class="glass stat-card center"><div class="big-stat"><span>💧</span><span id="dashWater">0</span></div><span class="stat-label">Glasses of Water</span></div>
+        </div>
+
+        <div class="dash-grid">
+          <div class="glass card span2">
+            <div class="card-head"><h3>Today's Tasks</h3><button class="link-btn" data-goto="todo">View all</button></div>
+            <div id="dashTasks"></div>
+          </div>
+          <div class="glass card">
+            <h3>Upcoming Exams</h3>
+            <div id="dashExams"></div>
+          </div>
+          <div class="glass card">
+            <h3>Today's Schedule</h3>
+            <div id="dashSchedule"></div>
+          </div>
+          <div class="glass card">
+            <h3>Mood</h3>
+            <div class="mood-row" id="dashMood"></div>
+          </div>
+          <div class="glass card">
+            <h3>Quick Notes</h3>
+            <textarea id="dashQuickNote" class="input textarea" rows="3" placeholder="Jot something down…"></textarea>
+          </div>
+          <div class="glass card center-col">
+            <span class="icon-lg">⏱️</span>
+            <p class="bold-sm">Ready to study?</p>
+            <button class="btn-neon" id="dashStartPomodoro">Start Pomodoro</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TODO -->
+      <section class="view hidden" id="view-todo">
+        <div class="section-head">
+          <div><h2 class="page-title">To-Do List</h2><p class="muted" id="todoCount"></p></div>
+          <button class="btn-neon" id="addTaskBtn">+ Add Task</button>
+        </div>
+        <div class="toolbar">
+          <input class="input search" id="todoSearch" placeholder="Search tasks…" />
+          <div class="chip-row" id="todoFilters">
+            <button class="chip active" data-filter="all">All</button>
+            <button class="chip" data-filter="today">Today</button>
+            <button class="chip" data-filter="upcoming">Upcoming</button>
+            <button class="chip" data-filter="completed">Completed</button>
+            <button class="chip" data-filter="overdue">Overdue</button>
+          </div>
+          <select class="input" id="todoSort" style="max-width:150px">
+            <option value="created">Sort: Newest</option>
+            <option value="priority">Sort: Priority</option>
+            <option value="due">Sort: Due date</option>
+          </select>
+        </div>
+        <div id="todoListEl" class="list-col"></div>
+      </section>
+
+      <!-- CALENDAR -->
+      <section class="view hidden" id="view-calendar">
+        <div class="section-head">
+          <div><h2 class="page-title">Calendar</h2><p class="muted">Exams, deadlines and events in one place</p></div>
+          <button class="btn-neon" id="addEventBtn">+ Add Event</button>
+        </div>
+        <div class="glass card">
+          <div class="cal-nav">
+            <button class="icon-btn" id="calPrev">‹</button>
+            <h3 id="calMonthLabel"></h3>
+            <button class="icon-btn" id="calNext">›</button>
+            <button class="chip" id="calToday">Today</button>
+          </div>
+          <div class="cal-grid-labels">
+            <span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span>
+          </div>
+          <div class="cal-grid" id="calGrid"></div>
+        </div>
+        <div class="glass card" id="calDayPanel" style="margin-top:18px;display:none">
+          <div class="card-head"><h3 id="calDayLabel"></h3><button class="chip" id="calDayAdd">+ Add</button></div>
+          <div id="calDayEvents"></div>
+        </div>
+      </section>
+
+      <!-- SCHEDULE -->
+      <section class="view hidden" id="view-schedule">
+        <div class="section-head">
+          <div><h2 class="page-title">Study Schedule</h2><p class="muted">Build your timetable</p></div>
+          <button class="btn-neon" id="addScheduleBtn">+ Add Class</button>
+        </div>
+        <div class="chip-row" id="scheduleTypeChips">
+          <button class="chip active" data-type="school">School Days</button>
+          <button class="chip" data-type="weekend">Weekends</button>
+          <button class="chip" data-type="examprep">Exam Prep</button>
+          <button class="chip" data-type="holiday">Holidays</button>
+        </div>
+        <div id="scheduleGrid" class="two-col-grid"></div>
+      </section>
+
+      <!-- STUDENT AREA -->
+      <section class="view hidden" id="view-student">
+        <div class="section-head">
+          <div><h2 class="page-title">Student Area</h2><p class="muted">Your subjects, assignments and resources</p></div>
+          <button class="btn-neon" id="addSubjectBtn">+ Add Subject</button>
+        </div>
+        <div id="subjectGrid" class="three-col-grid"></div>
+      </section>
+
+      <!-- NOTES -->
+      <section class="view hidden" id="view-notes">
+        <div class="section-head">
+          <div><h2 class="page-title">Notes</h2><p class="muted">Quick, study and revision notes</p></div>
+          <button class="btn-neon" id="addNoteBtn">+ New Note</button>
+        </div>
+        <div class="toolbar">
+          <input class="input search" id="noteSearch" placeholder="Search notes…" />
+          <div class="chip-row" id="noteFolders"></div>
+        </div>
+        <div id="noteGrid" class="three-col-grid"></div>
+      </section>
+
+      <!-- EXAMS -->
+      <section class="view hidden" id="view-exams">
+        <div class="section-head">
+          <div><h2 class="page-title">Exam Planner</h2><p class="muted">Track prep chapter by chapter</p></div>
+          <button class="btn-neon" id="addExamBtn">+ Add Exam</button>
+        </div>
+        <div id="examGrid" class="two-col-grid"></div>
+      </section>
+
+      <!-- GRADES -->
+      <section class="view hidden" id="view-grades">
+        <div class="section-head">
+          <div><h2 class="page-title">Grades</h2><p class="muted">Track your marks and performance</p></div>
+          <button class="btn-neon" id="addGradeBtn">+ Add Grade</button>
+        </div>
+        <div class="stat-grid three">
+          <div class="glass stat-card center"><span class="big-num" id="gradeAvg">0%</span><span class="stat-label">Average</span></div>
+          <div class="glass stat-card center"><span class="big-num" id="gradeHigh">0%</span><span class="stat-label">Highest</span></div>
+          <div class="glass stat-card center"><span class="big-num" id="gradeLow">0%</span><span class="stat-label">Lowest</span></div>
+        </div>
+        <div class="glass card" id="gradeChartCard" style="display:none">
+          <h3>Subject-wise Performance</h3>
+          <div id="gradeChart" class="bar-chart"></div>
+        </div>
+        <div class="glass card">
+          <div class="table-wrap"><table class="data-table" id="gradeTable">
+            <thead><tr><th>Subject</th><th>Test</th><th>Score</th><th>%</th><th>Date</th><th></th></tr></thead>
+            <tbody id="gradeTableBody"></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <!-- FOCUS / TIMER -->
+      <section class="view hidden" id="view-focus">
+        <h2 class="page-title">Study Timer</h2>
+        <p class="muted" style="margin-bottom:18px">Pomodoro sessions to stay in flow</p>
+        <div class="glass card glow center-col" style="padding:36px">
+          <span class="phase-badge" id="timerPhaseBadge">🎯 Focus</span>
+          <div id="ringTimer" class="ring big"></div>
+          <div class="timer-controls">
+            <button class="icon-btn" id="timerReset">↻</button>
+            <button class="btn-neon lg" id="timerToggle">▶ Start</button>
+            <button class="icon-btn" id="timerSkip">⏭</button>
+          </div>
+          <div class="chip-row" id="timerPresets">
+            <button class="chip" data-w="25" data-s="5">25/5</button>
+            <button class="chip" data-w="50" data-s="10">50/10</button>
+            <button class="chip" data-w="90" data-s="20">90/20</button>
+            <button class="chip" id="customPresetBtn">Custom</button>
+          </div>
+          <div id="customPresetForm" class="custom-preset hidden">
+            <label>Work (min)<input type="number" id="customWork" class="input" value="45" /></label>
+            <label>Break (min)<input type="number" id="customBreak" class="input" value="15" /></label>
+            <button class="btn-neon" id="applyCustomPreset">Apply</button>
+          </div>
+          <button class="btn-ghost" id="openFocusModeBtn">⤢ Open in Focus Mode</button>
+        </div>
+        <div class="stat-grid three" style="margin-top:20px">
+          <div class="glass stat-card center"><span class="big-num" id="timerToday">0m</span><span class="stat-label">Today</span></div>
+          <div class="glass stat-card center"><span class="big-num" id="timerWeek">0m</span><span class="stat-label">This Week</span></div>
+          <div class="glass stat-card center"><span class="big-num" id="timerStreak">0</span><span class="stat-label">Day Streak</span></div>
+        </div>
+        <div class="glass card" style="margin-top:20px">
+          <h3>Session History</h3>
+          <div id="sessionHistory" class="list-col small-gap"></div>
+        </div>
+      </section>
+
+      <!-- WELLNESS -->
+      <section class="view hidden" id="view-wellness">
+        <h2 class="page-title">Wellness</h2>
+        <p class="muted" style="margin-bottom:18px">A supportive space for your daily wellbeing</p>
+        <div class="two-col-grid">
+          <div class="glass card">
+            <h3>💧 Water Tracker</h3>
+            <div class="water-row">
+              <button class="icon-btn" id="waterMinus">−</button>
+              <span class="big-num" id="waterCount">0 <small>/ 8</small></span>
+              <button class="icon-btn" id="waterPlus">+</button>
+            </div>
+            <div class="water-bar" id="waterBar"></div>
+          </div>
+          <div class="glass card">
+            <h3>😊 Mood Check-in</h3>
+            <div class="mood-row" id="wellnessMood"></div>
+          </div>
+          <div class="glass card">
+            <h3>🌙 Sleep Tracker</h3>
+            <div class="grid2">
+              <label>Bedtime<input type="time" id="sleepBed" class="input" value="22:30" /></label>
+              <label>Wake-up<input type="time" id="sleepWake" class="input" value="07:00" /></label>
+            </div>
+            <button class="btn-neon" id="saveSleepBtn">Save</button>
+            <p class="muted small" id="sleepResult" style="margin-top:8px"></p>
+          </div>
+          <div class="glass card">
+            <h3>🧘 Break Reminder</h3>
+            <p class="muted small">Long study sessions work better with regular breaks. Try stepping away for 5 minutes every hour.</p>
+            <button class="btn-ghost" id="breakReminderToggle">🔔 Reminders On</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- HABITS -->
+      <section class="view hidden" id="view-habits">
+        <div class="section-head">
+          <div><h2 class="page-title">Habit Tracker</h2><p class="muted">Build routines that stick</p></div>
+          <button class="btn-neon" id="addHabitBtn">+ Add Habit</button>
+        </div>
+        <div id="habitList" class="list-col"></div>
+      </section>
+
+      <!-- MUSIC -->
+      <section class="view hidden" id="view-music">
+        <h2 class="page-title">Study Music</h2>
+        <p class="muted" style="margin-bottom:18px">Ambient sound to help you focus</p>
+        <div class="glass card glow music-player" id="musicPlayer"></div>
+        <div class="chip-row" id="musicCats" style="margin:18px 0"></div>
+        <div id="trackGrid" class="two-col-grid"></div>
+        <p class="muted small center-text" style="margin-top:14px">🎧 Preview player — connect a music service for full playback.</p>
+      </section>
+
+      <!-- ANALYTICS -->
+      <section class="view hidden" id="view-analytics">
+        <h2 class="page-title">Productivity Analytics</h2>
+        <p class="muted" style="margin-bottom:18px">Your progress at a glance</p>
+        <div class="stat-grid" id="analyticsStats"></div>
+        <div class="glass card">
+          <h3>Weekly Study Minutes</h3>
+          <div id="weeklyChart" class="bar-chart"></div>
+        </div>
+        <div class="glass card">
+          <h3>📈 Insights</h3>
+          <ul id="insightsList" class="insight-list"></ul>
+        </div>
+        <div class="glass card">
+          <h3>🏆 Achievements</h3>
+          <div id="achievementGrid" class="achievement-grid"></div>
+        </div>
+      </section>
+
+      <!-- JOURNAL -->
+      <section class="view hidden" id="view-journal">
+        <div class="section-head">
+          <div><h2 class="page-title">Journal</h2><p class="muted">A cozy space for quick thoughts</p></div>
+          <button class="btn-neon" id="addJournalBtn">+ New Entry</button>
+        </div>
+        <input class="input search" id="journalSearch" placeholder="Search entries…" style="margin-bottom:16px" />
+        <div id="journalList" class="list-col"></div>
+      </section>
+
+      <!-- THEMES -->
+      <section class="view hidden" id="view-themes">
+        <h2 class="page-title">Customization</h2>
+        <p class="muted" style="margin-bottom:18px">Make StudyOrb feel like yours</p>
+        <div id="themeGrid" class="theme-grid"></div>
+        <div class="glass card" style="margin-top:20px">
+          <h3>Live Preview</h3>
+          <div class="glass glow preview-card">
+            <div class="brand-mark small"><span>✨</span></div>
+            <div><p class="bold-sm">This is how your cards look</p><p class="muted small">Glassmorphism · rounded · glow</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="view hidden" id="view-settings">
+        <h2 class="page-title">Settings</h2>
+        <p class="muted" style="margin-bottom:18px">Your profile and preferences</p>
+        <div class="two-col-grid">
+          <div class="glass card">
+            <h3>Profile</h3>
+            <label>Your Name<input class="input" id="settingsName" /></label>
+          </div>
+          <div class="glass card">
+            <h3>🔔 Notifications</h3>
+            <button class="toggle" id="notifToggle"><span class="knob"></span></button>
+            <p class="muted small" id="notifStatus" style="margin-top:8px"></p>
+            <div class="notif-hints">
+              <div>🔔 Assignment due reminders</div>
+              <div>📚 Exam countdowns</div>
+              <div>💧 Water breaks</div>
+              <div>⏰ Study session start</div>
+            </div>
+          </div>
+          <div class="glass card">
+            <h3>✨ Study Tip of the Day</h3>
+            <p class="muted small" id="studyTip"></p>
+          </div>
+          <div class="glass card">
+            <h3>About</h3>
+            <p class="muted small">StudyOrb saves everything in your browser's local storage. No account, no server — your data stays on this device.</p>
+            <button class="btn-ghost" id="resetDataBtn" style="margin-top:10px;color:#FF4D6D">Reset all data</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Mobile bottom nav -->
+    <nav class="bottom-nav" id="bottomNav"></nav>
+  </div>
+</div>
+
+<!-- FOCUS MODE OVERLAY -->
+<div class="focus-overlay hidden" id="focusOverlay">
+  <button class="icon-btn focus-exit" id="exitFocusBtn">⤡</button>
+  <div id="focusOverlayTask" class="glass focus-task-chip hidden"></div>
+  <div id="ringFocusTimer" class="ring huge"></div>
+  <div class="timer-controls">
+    <button class="icon-btn" id="focusReset">↻</button>
+    <button class="btn-neon lg" id="focusToggle">▶ Start</button>
+    <button class="icon-btn" id="focusSkip">⏭</button>
+  </div>
+  <div class="glass mini-player" id="focusMiniPlayer"></div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay hidden" id="modalOverlay">
+  <div class="modal glass" id="modalBox">
+    <div class="modal-head">
+      <h3 id="modalTitle"></h3>
+      <button class="icon-btn" id="modalClose">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast hidden" id="toast"></div>
+
+<script src="script.js"></script>
+</body>
+</html>
